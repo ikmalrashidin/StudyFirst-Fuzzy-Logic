@@ -10,39 +10,37 @@
 <body>
 
 <div class="topbar">
+  <button class="btn ghost" id="btnArch">Architecture</button>
   <a class="btn home-btn" href="../index.html" title="Back to the system overview page">← Back to Home</a>
 </div>
 
 <header>
   <div class="brand">
-    <div class="logo" aria-hidden="true">🎓</div>
+    <div class="logo" aria-hidden="true">SF</div>
     <div>
       <h1><span>StudyFirst</span></h1>
       <p>An Explainable Fuzzy Logic System for Prioritising University Assignments</p>
     </div>
   </div>
   <div class="hdr-actions">
-    <span class="pill">⚙️ <b>Mamdani</b> · 4 in · 4 out · <b>81</b> rules · centroid</span>
-    <span class="pill" title="Assignments you've marked as submitted">🏆 Submitted <b class="num" id="xp">0</b></span>
-    <button class="btn ghost" id="btnArch">🧩 Architecture</button>
+    <span class="pill"><b>Mamdani</b> · 4 in · 4 out · <b>81</b> rules · centroid</span>
+    <span class="pill" title="Assignments you've marked as submitted">Submitted <b class="num" id="xp">0</b></span>
     <button class="btn" id="btnReset">↺ Reset Demo Scenarios</button>
     <button class="btn primary" id="btnAdd">＋ Add Assignment</button>
   </div>
 </header>
 
-<div class="tipbar"><div class="tip"><div class="owl" aria-hidden="true">🦉</div><div class="tip-text" id="tip"></div></div></div>
-
 <main>
   <!-- LEFT -->
   <section class="col">
     <div class="card">
-      <div class="card-h"><h2>🏁 Ranked Priority Queue</h2><span class="sub">Live re-ranking by fuzzy priority</span></div>
+      <div class="card-h"><h2>Ranked Priority Queue</h2><span class="sub">Live re-ranking by fuzzy priority</span></div>
       <div class="queue" id="queue"></div>
       <div class="foot-note">The <span class="mono">EDF #</span> label shows each assignment's rank under a plain Earliest-Deadline-First rule. Where it differs (shown in amber), the fuzzy system has also weighed grade weight, progress and difficulty.</div>
     </div>
 
     <div class="card">
-      <div class="card-h"><h2>📅 Today's Fuzzy Study Plan</h2><span class="sub">Sum of each task's defuzzified study block</span></div>
+      <div class="card-h"><h2>Today's Fuzzy Study Plan</h2><span class="sub">Sum of each task's defuzzified study block</span></div>
       <div id="plan"></div>
     </div>
 
@@ -60,22 +58,22 @@
     </div>
 
     <div class="card">
-      <div class="card-h"><h2>💡 Why This Priority?</h2><span class="sub">Explainable AI trace</span></div>
+      <div class="card-h"><h2>Why This Priority?</h2><span class="sub">Explainable AI trace</span></div>
       <div id="explain"></div>
     </div>
 
     <div class="card">
       <div class="card-h"><h2><span class="step">STEP 3–4</span> Aggregation &amp; Centroid Defuzzification</h2><span class="sub">μ<sub>agg</sub>(x) = max<sub>r</sub> min(α<sub>r</sub>, μ<sub>out</sub>(x))</span></div>
       <div class="charts">
-        <div class="chart"><div class="chart-h">🔥 Priority Score <span>0–100</span></div><canvas class="oc" id="oc-priorityScore"></canvas></div>
-        <div class="chart"><div class="chart-h">⏱️ Daily Study Block <span>0.5–6.0 h/day</span></div><canvas class="oc" id="oc-studyBlock"></canvas></div>
-        <div class="chart"><div class="chart-h">🧭 Execution Strategy <span>0–100</span></div><canvas class="oc" id="oc-strategyMode"></canvas></div>
-        <div class="chart"><div class="chart-h">⚠️ Late-Submission Risk <span>0–100%</span></div><canvas class="oc" id="oc-lateRisk"></canvas></div>
+        <div class="chart"><div class="chart-h">Priority Score <span>0–100</span></div><canvas class="oc" id="oc-priorityScore"></canvas></div>
+        <div class="chart"><div class="chart-h">Daily Study Block <span>0.5–6.0 h/day</span></div><canvas class="oc" id="oc-studyBlock"></canvas></div>
+        <div class="chart"><div class="chart-h">Execution Strategy <span>0–100</span></div><canvas class="oc" id="oc-strategyMode"></canvas></div>
+        <div class="chart"><div class="chart-h">Late-Submission Risk <span>0–100%</span></div><canvas class="oc" id="oc-lateRisk"></canvas></div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-h"><h2>🗺️ Decision Surface · Deadline × Progress</h2><span class="sub" id="surfSub">Click to move the task</span></div>
+      <div class="card-h"><h2>Decision Surface · Deadline × Progress</h2><span class="sub" id="surfSub">Click to move the task</span></div>
       <canvas class="surf" id="surface"></canvas>
       <div class="legend-grad"></div>
       <div class="legend-l"><span>0 · Low</span><span>45 · Moderate</span><span>70 · High</span><span>100 · Critical</span></div>
@@ -87,8 +85,8 @@
 <section class="rules-wrap">
   <div class="card" id="drawer">
     <button class="drawer-toggle" id="drawerToggle" aria-expanded="false">
-      <h2><span class="step">STEP 2</span> 📜 All 81 Fuzzy Rules &amp; Live Firing Strengths</h2>
-      <span style="display:flex;gap:10px;align-items:center"><span class="pill">🟢 Active <b class="num" id="activeCt">0</b>/81</span><span class="chev">▼</span></span>
+      <h2><span class="step">STEP 2</span> All 81 Fuzzy Rules &amp; Live Firing Strengths</h2>
+      <span style="display:flex;gap:10px;align-items:center"><span class="pill">Active <b class="num" id="activeCt">0</b>/81</span><span class="chev">▼</span></span>
     </button>
     <div class="drawer-body">
       <div class="tabs" id="tabs"></div>
@@ -114,10 +112,10 @@
           <select id="fEmoji"><option>📘</option><option>🤖</option><option>🧮</option><option>💻</option><option>📖</option><option>🧪</option><option>📊</option><option>🎨</option><option>🌍</option><option>📝</option><option>🎤</option></select></div>
         <div><label for="fName">Assignment name</label><input type="text" id="fName" maxlength="70" placeholder="e.g. Database Systems Lab 3"></div>
       </div>
-      <div class="field"><label for="fDeadline">⏰ Deadline (days) <output id="oDeadline"></output></label><input type="range" id="fDeadline" min="0" max="14" step="0.5"></div>
-      <div class="field"><label for="fWeightage">🎯 Weightage (% of grade) <output id="oWeightage"></output></label><input type="range" id="fWeightage" min="0" max="50" step="1"></div>
-      <div class="field"><label for="fProgress">📈 Progress (%) <output id="oProgress"></output></label><input type="range" id="fProgress" min="0" max="100" step="5"></div>
-      <div class="field"><label for="fDifficulty">🧠 Difficulty (1–10) <output id="oDifficulty"></output></label><input type="range" id="fDifficulty" min="1" max="10" step="0.5"></div>
+      <div class="field"><label for="fDeadline">Deadline (days) <output id="oDeadline"></output></label><input type="range" id="fDeadline" min="0" max="14" step="0.5"></div>
+      <div class="field"><label for="fWeightage">Weightage (% of grade) <output id="oWeightage"></output></label><input type="range" id="fWeightage" min="0" max="50" step="1"></div>
+      <div class="field"><label for="fProgress">Progress (%) <output id="oProgress"></output></label><input type="range" id="fProgress" min="0" max="100" step="5"></div>
+      <div class="field"><label for="fDifficulty">Difficulty (1–10) <output id="oDifficulty"></output></label><input type="range" id="fDifficulty" min="1" max="10" step="0.5"></div>
       <div class="err" id="fErr"></div>
       <div class="modal-actions"><button type="button" class="btn ghost" data-close>Cancel</button><button type="submit" class="btn primary" id="fSubmit">Add to Queue</button></div>
     </form>
@@ -128,7 +126,7 @@
 <div class="overlay" id="archModal" role="dialog" aria-modal="true" aria-labelledby="archTitle">
   <div class="modal wide">
     <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
-      <div><h2 id="archTitle">🧩 Mamdani Fuzzy Inference Architecture</h2><p class="lead">How StudyFirst turns four rough estimates into four explainable decisions.</p></div>
+      <div><h2 id="archTitle">Mamdani Fuzzy Inference Architecture</h2><p class="lead">How StudyFirst turns four rough estimates into four explainable decisions.</p></div>
       <button class="btn ghost" data-close>✕</button>
     </div>
     <div class="pipe">
@@ -140,20 +138,20 @@
       <div><b>⑤ Defuzzification</b><small>Centre of gravity of the aggregated area.</small><code>x* = Σ xᵢ·μ(xᵢ) / Σ μ(xᵢ)</code></div>
     </div>
     <div class="arch-grid">
-      <div class="xp-sec"><h3>📥 Inputs (3 MFs each)</h3><table class="mft" id="archIn"></table></div>
-      <div class="xp-sec"><h3>📤 Outputs (4 MFs each)</h3><table class="mft" id="archOut"></table></div>
-      <div class="xp-sec"><h3>📜 Knowledge-base design</h3><ul>
+      <div class="xp-sec"><h3>Inputs (3 MFs each)</h3><table class="mft" id="archIn"></table></div>
+      <div class="xp-sec"><h3>Outputs (4 MFs each)</h3><table class="mft" id="archOut"></table></div>
+      <div class="xp-sec"><h3>Knowledge-base design</h3><ul>
         <li>The rule base is the <b>complete 3⁴ = 81 grid</b>: one rule for every combination of the four inputs' terms, and every rule names all four. The system therefore has <b>no dead zones</b> and no redundant or overlapping rules.</li>
         <li>Rules are grouped by deadline: <b>Group A</b> Imminent (R01–R27), <b>Group B</b> Soon (R28–R54), <b>Group C</b> Distant (R55–R81).</li>
         <li>Priority rises with a closer deadline, more weight, less progress and higher difficulty. Distant tasks are capped at Moderate, and late risk ignores weightage.</li>
       </ul></div>
-      <div class="xp-sec"><h3>🎯 Design decisions</h3><ul>
+      <div class="xp-sec"><h3>Design decisions</h3><ul>
         <li><b>Effort</b> and <b>Dependency/Blocking</b> are not inputs. Students estimate hours badly, and group blocking applies to few tasks, so both mostly added noise and caused rule explosion.</li>
         <li>Each of the 4 outputs answers a different question: <i>what first?</i>, <i>how long today?</i>, <i>how?</i> and <i>how worried should I be?</i></li>
         <li>An Earliest-Deadline-First baseline sits beside the fuzzy rank for comparison.</li>
       </ul></div>
     </div>
-    <div class="cov" id="coverage">⏳ Running exhaustive coverage check…</div>
+    <div class="cov" id="coverage">Running exhaustive coverage check…</div>
   </div>
 </div>
 

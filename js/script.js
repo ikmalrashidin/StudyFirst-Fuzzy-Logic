@@ -40,7 +40,7 @@ function scoreColor(v){
   return st[st.length-1][1];
 }
 const rgb = a => `rgb(${a[0]},${a[1]},${a[2]})`;
-function badge(outKey, t){ const d = OUTPUTS[outKey].terms[t]; return `<span class="badge" style="color:${d.c};border-color:${hexA(d.c,.45)};background:${hexA(d.c,.1)}">${d.e} ${esc(d.label)}</span>`; }
+function badge(outKey, t){ const d = OUTPUTS[outKey].terms[t]; return `<span class="badge" style="color:${d.c};border-color:${hexA(d.c,.45)};background:${hexA(d.c,.1)}">${esc(d.label)}</span>`; }
 function clauseHTML(rule, compact){
   const ifs = Object.entries(rule.if).filter(([,t]) => t != null)
     .map(([k,t]) => `${INPUTS[k].label} is ${tok(k,t)}`).join(' <span class="kw">AND</span> ');
@@ -110,25 +110,24 @@ function computeAll(){
 }
 
 /* =====================================================================
-   7. RENDER: QUEUE, PLAN, TIP
+   7. RENDER: QUEUE, PLAN
    ===================================================================== */
-const MEDALS = ['🥇','🥈','🥉'];
 function renderQueue(){
   const host = $('#queue');
   const prev = {};
   host.querySelectorAll('.qi').forEach(el => prev[el.dataset.id] = el.getBoundingClientRect().top);
   if (!ranking.length){
-    host.innerHTML = `<div class="empty"><div class="big">📭</div><b>Your queue is empty.</b><br>Add an assignment, or reload the demo scenarios.<br><br><button class="btn primary" data-act="add">＋ Add Assignment</button> <button class="btn" data-act="reset">↺ Reset Demo</button></div>`;
+    host.innerHTML = `<div class="empty"><b>Your queue is empty.</b><br>Add an assignment, or reload the demo scenarios.<br><br><button class="btn primary" data-act="add">＋ Add Assignment</button> <button class="btn" data-act="reset">↺ Reset Demo</button></div>`;
     return;
   }
   host.innerHTML = ranking.map((t, i) => {
     const r = results.get(t.id), p = r.outputs.priorityScore, d = OUTPUTS.priorityScore.terms[p.winner];
     const e = edfRank.get(t.id);
     return `<div class="qi ${t.id === state.selectedId ? 'sel' : ''} ${p.winner === 'Critical' ? 'hot' : ''}" data-id="${t.id}" tabindex="0" role="button" aria-label="Select ${esc(t.name)}">
-      <div class="qi-rank">${MEDALS[i] || '#' + (i + 1)}</div>
+      <div class="qi-rank">#${i + 1}</div>
       <div style="min-width:0">
         <div class="qi-title"><span>${esc(t.emoji || '📘')}</span><span class="qi-name">${esc(t.name)}</span></div>
-        <div class="qi-meta mono">⏰ ${t.deadline.toFixed(1)}d · 🎯 ${t.weightage}% · 📈 ${t.progress}% · 🧠 ${(+t.difficulty).toFixed(1)}</div>
+        <div class="qi-meta mono">Due ${t.deadline.toFixed(1)}d · Worth ${t.weightage}% · Done ${t.progress}% · Difficulty ${(+t.difficulty).toFixed(1)}</div>
         <div class="qi-bar"><i style="width:${p.crisp}%;background:linear-gradient(90deg,${hexA(d.c,.5)},${d.c})"></i></div>
       </div>
       <div class="qi-side">
@@ -137,10 +136,10 @@ function renderQueue(){
         <div class="qi-edf ${e !== i + 1 ? 'diff' : ''}">EDF #${e}${e !== i + 1 ? (e > i + 1 ? ' ↑' : ' ↓') : ''}</div>
       </div>
       <div class="qi-actions">
-        <button class="icon-btn" data-act="edit" title="Edit">✏️ Edit</button>
-        <button class="icon-btn" data-act="dup" title="Duplicate">⧉</button>
-        <button class="icon-btn bad" data-act="del" title="Delete">🗑</button>
-        <button class="icon-btn ok" data-act="done" title="Mark as submitted">✅ Submitted</button>
+        <button class="icon-btn" data-act="edit" title="Edit">Edit</button>
+        <button class="icon-btn" data-act="dup" title="Duplicate">Duplicate</button>
+        <button class="icon-btn bad" data-act="del" title="Delete">Delete</button>
+        <button class="icon-btn ok" data-act="done" title="Mark as submitted">Submitted</button>
       </div>
     </div>`;
   }).join('');
@@ -155,25 +154,13 @@ function renderQueue(){
 
 function renderPlan(){
   const host = $('#plan');
-  if (!ranking.length){ host.innerHTML = `<div class="empty" style="padding:14px">Nothing scheduled. Enjoy the free time! 🎉</div>`; return; }
+  if (!ranking.length){ host.innerHTML = `<div class="empty" style="padding:14px">Nothing scheduled. Enjoy the free time!</div>`; return; }
   const items = ranking.map(t => ({ t, h: results.get(t.id).outputs.studyBlock.crisp, c: OUTPUTS.priorityScore.terms[results.get(t.id).outputs.priorityScore.winner].c }));
   const total = items.reduce((a, b) => a + b.h, 0);
-  const [lvl, col] = total <= 4 ? ['😌 Chill day', '#34d399'] : total <= 7 ? ['💪 Solid, doable day', '#facc15'] : total <= 9 ? ['😤 Heavy day, protect your sleep', '#fb923c'] : ['🥵 Overloaded: trim or delay low-ranked tasks', '#f43f5e'];
-  host.innerHTML = `<div class="plan-bar">${items.map(x => `<div class="plan-seg" style="flex-basis:${x.h / total * 100}%;background:${x.c}" title="${esc(x.t.name)}: ${x.h.toFixed(1)} h">${x.h / total > .12 ? esc(x.t.emoji || '') + ' ' + x.h.toFixed(1) + 'h' : ''}</div>`).join('')}</div>
+  const [lvl, col] = total <= 4 ? ['Chill day', '#34d399'] : total <= 7 ? ['Solid, doable day', '#facc15'] : total <= 9 ? ['Heavy day, protect your sleep', '#fb923c'] : ['Overloaded: trim or delay low-ranked tasks', '#f43f5e'];
+  host.innerHTML = `<div class="plan-bar">${items.map(x => `<div class="plan-seg" style="flex-basis:${x.h / total * 100}%;background:${x.c}" title="${esc(x.t.name)}: ${x.h.toFixed(1)} h">${x.h / total > .12 ? x.h.toFixed(1) + 'h' : ''}</div>`).join('')}</div>
     <div class="plan-meta"><div class="plan-legend">${items.map(x => `<span><i style="background:${x.c}"></i>${esc(x.t.name.length > 22 ? x.t.name.slice(0, 21) + '…' : x.t.name)} <b class="num">${x.h.toFixed(1)}h</b></span>`).join('')}</div>
     <div class="load" style="color:${col}"><span class="num">${total.toFixed(1)} h</span> · ${lvl}</div></div>`;
-}
-
-function renderTip(){
-  const el = $('#tip');
-  if (!ranking.length){ el.innerHTML = `<b>Prof. Fuzzy:</b> An empty queue! Add an assignment and I'll reason about it in shades of grey, not just black and white.`; return; }
-  const t = ranking[0], r = results.get(t.id).outputs;
-  const st = OUTPUTS.strategyMode.terms[r.strategyMode.winner], rk = OUTPUTS.lateRisk.terms[r.lateRisk.winner];
-  const edfFirst = [...edfRank.entries()].find(([, v]) => v === 1);
-  const edfT = edfFirst && state.tasks.find(x => x.id === edfFirst[0]);
-  let extra = '';
-  if (edfT && edfT.id !== t.id) extra = ` A deadline-only planner would start <b>${esc(edfT.name)}</b>, but it's worth less or is nearly done, so fuzzy logic ranks it lower.`;
-  el.innerHTML = `<b>Prof. Fuzzy:</b> Today, start with <b>${esc(t.emoji || '')} ${esc(t.name)}</b> for about <b class="num">${r.studyBlock.crisp.toFixed(1)} h</b> using ${st.e} <b>${esc(st.label)}</b> (risk: ${rk.e} ${esc(rk.label)}).${extra}`;
 }
 
 /* =====================================================================
@@ -182,11 +169,11 @@ function renderTip(){
 function buildInspector(){
   const t = selTask(), host = $('#inspector');
   inspectorFor = t ? t.id : null;
-  if (!t){ host.innerHTML = `<div class="empty"><div class="big">🎛️</div>Select an assignment from the queue to inspect it.</div>`; return; }
-  host.innerHTML = `<div class="insp-head"><span style="font-size:20px" id="inspEmoji"></span><span class="nm" id="inspName"></span><button class="icon-btn" id="inspEdit">✏️ Rename / Edit</button></div>` +
+  if (!t){ host.innerHTML = `<div class="empty">Select an assignment from the queue to inspect it.</div>`; return; }
+  host.innerHTML = `<div class="insp-head"><span style="font-size:20px" id="inspEmoji"></span><span class="nm" id="inspName"></span><button class="icon-btn" id="inspEdit">Rename / Edit</button></div>` +
     Object.entries(INPUTS).map(([k, v]) => `
     <div class="slider-block">
-      <div class="sb-head"><span class="sb-label">${v.icon} ${v.label}</span><span class="sb-hint">${v.hint}</span><output class="sb-val mono" id="val-${k}"></output></div>
+      <div class="sb-head"><span class="sb-label">${v.label}</span><span class="sb-hint">${v.hint}</span><output class="sb-val mono" id="val-${k}"></output></div>
       <input type="range" id="rng-${k}" data-var="${k}" min="${v.min}" max="${v.max}" step="${v.step}" value="${t[k]}" aria-label="${v.label}">
       <div class="strip">${Object.entries(v.terms).map(([tn, d]) => `
         <div class="st" id="st-${k}-${tn}"><div class="st-top"><span class="sw" style="background:${d.c}"></span><span class="st-name">${d.label}</span><span class="st-mu mono">μ = 0.00</span></div><div class="st-bar"><i style="background:${d.c}"></i></div></div>`).join('')}
@@ -327,7 +314,7 @@ function drawOutput(cv, k, o){
   ctx.moveTo(X(V.min), Y(agg[0]));
   for (let i = 0; i < N; i++) ctx.lineTo(X(xs[i]), Y(agg[i]));
   ctx.lineTo(X(V.max), Y(agg[N - 1]));
-  ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.shadowColor = col; ctx.shadowBlur = 8; ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.stroke();
   // μ_agg(x*)
   const dx = (V.max - V.min) / N, fi = (o.crisp - V.min) / dx - 0.5;
   const i0 = clamp(Math.floor(fi), 0, N - 1), i1 = clamp(i0 + 1, 0, N - 1), fr = clamp(fi - i0, 0, 1);
@@ -394,7 +381,7 @@ function drawSurface(t){
   ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#0b1120'; ctx.stroke();
   const sc = results.get(t.id).outputs.priorityScore.crisp;
   ctx.font = `700 11px ${MONO}`;
-  const label = `${t.emoji || ''} ${sc.toFixed(1)}`, lw = ctx.measureText(label).width + 14;
+  const label = sc.toFixed(1), lw = ctx.measureText(label).width + 14;
   const lx = clamp(cx + 10, P.l + 2, P.l + pw - lw - 2), ly = clamp(cy - 24, P.t + 2, P.t + ph - 20);
   rrect(ctx, lx, ly, lw, 18, 6); ctx.fillStyle = 'rgba(15,23,42,.92)'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, lx + 7, ly + 9.5);
@@ -414,13 +401,13 @@ $('#surface').addEventListener('click', e => {
    ===================================================================== */
 function renderKPIs(r){
   const host = $('#kpis');
-  if (!r){ host.innerHTML = Object.values(OUTPUTS).map(v => `<div class="kpi"><div class="kpi-l">${v.icon} ${v.label}</div><div class="kpi-v num">—</div></div>`).join(''); return; }
+  if (!r){ host.innerHTML = Object.values(OUTPUTS).map(v => `<div class="kpi"><div class="kpi-l">${v.label}</div><div class="kpi-v num">—</div></div>`).join(''); return; }
   host.innerHTML = Object.entries(OUTPUTS).map(([k, v]) => {
     const o = r.outputs[k], d = v.terms[o.winner], pct = (o.crisp - v.min) / (v.max - v.min) * 100;
     const stops = Object.values(v.terms).map(x => x.c).join(',');
-    return `<div class="kpi" style="--kc:${d.c}"><div class="kpi-l">${v.icon} ${v.label}</div>
+    return `<div class="kpi" style="--kc:${d.c}"><div class="kpi-l">${v.label}</div>
       <div class="kpi-v num" style="color:${d.c}">${v.fmt(o.crisp)}<small>${v.unit}</small></div>
-      <div class="kpi-t">${d.e} ${esc(d.label)}</div>
+      <div class="kpi-t">${esc(d.label)}</div>
       <div class="kpi-track"><b style="background:linear-gradient(90deg,${stops})"></b><i style="left:${pct}%"></i></div></div>`;
   }).join('');
 }
@@ -442,7 +429,7 @@ function renderExplainer(t, r){
   const fz = Object.entries(INPUTS).map(([k, v]) => {
     const parts = Object.entries(r.fuzzified[k]).filter(([, m]) => m > .1).sort((a, b) => b[1] - a[1])
       .map(([tn, m]) => `<b class="num">${Math.round(m * 100)}%</b> ${tok(k, tn)}`).join(' &amp; ');
-    return `<div><span class="k">${v.icon} ${v.label} (<span class="num">${v.fmt(t[k])}</span>):</span><span>${parts}</span></div>`;
+    return `<div><span class="k">${v.label} (<span class="num">${v.fmt(t[k])}</span>):</span><span>${parts}</span></div>`;
   }).join('');
   // 2. Top rules
   const top = r.firings.filter(f => f.alpha > 0).sort((a, b) => b.alpha - a.alpha || a.rule.id - b.rule.id).slice(0, 3);
@@ -456,14 +443,14 @@ function renderExplainer(t, r){
   if (ranking.length < 2) trade = `This is the only assignment in the queue, so it gets your full attention.`;
   else if (rank === 0){
     const o = ranking[1], d = pr - results.get(o.id).outputs.priorityScore.crisp, why = reasonsFor(t, o);
-    trade = `🥇 <b>${esc(t.name)}</b> ranks <b>#1</b>, <b class="num">${d.toFixed(1)}</b> points ahead of <b>${esc(o.name)}</b>${why.length ? `, because it is ${joinNice(why)}` : ', because of the combined effect of its fuzzy memberships'}.`;
+    trade = `<b>${esc(t.name)}</b> ranks <b>#1</b>, <b class="num">${d.toFixed(1)}</b> points ahead of <b>${esc(o.name)}</b>${why.length ? `, because it is ${joinNice(why)}` : ', because of the combined effect of its fuzzy memberships'}.`;
     if (reasonsFor(o, t).length) trade += ` <b>${esc(o.name)}</b> is ${joinNice(reasonsFor(o, t))}, but overall the rule base gives more weight to the factors above.`;
   } else {
     const o = ranking[0], d = results.get(o.id).outputs.priorityScore.crisp - pr, why = reasonsFor(o, t);
     trade = `This assignment is <b>#${rank + 1}</b>, <b class="num">${d.toFixed(1)}</b> points behind <b>${esc(o.name)}</b>${why.length ? `, which is ${joinNice(why)}` : ''}. Work on the leader first, then give this one its own block.`;
   }
   const e = edfRank.get(t.id);
-  if (ranking.length > 1 && e !== rank + 1) trade += ` <br><span style="color:#fcd34d">⚖️ Earliest-Deadline-First would rank it <b>#${e}</b>. The fuzzy system moves it to <b>#${rank + 1}</b> because it also considers stakes, progress and difficulty.</span>`;
+  if (ranking.length > 1 && e !== rank + 1) trade += ` <br><span style="color:#fcd34d">Earliest-Deadline-First would rank it <b>#${e}</b>. The fuzzy system moves it to <b>#${rank + 1}</b> because it also considers stakes, progress and difficulty.</span>`;
   const sb = r.outputs.studyBlock, sm = r.outputs.strategyMode, lr = r.outputs.lateRisk;
   const smd = OUTPUTS.strategyMode.terms[sm.winner], lrd = OUTPUTS.lateRisk.terms[lr.winner], sbd = OUTPUTS.studyBlock.terms[sb.winner];
   const pom = Math.max(1, Math.round(sb.crisp * 60 / 30));
@@ -473,9 +460,9 @@ function renderExplainer(t, r){
     <div class="xp-sec"><h3>③ Trade-off &amp; actionable recommendation</h3>
       <div class="tradeoff">${trade}</div>
       <div class="reco">
-        <div class="reco-row"><span class="ic">${sbd.e}</span><div><b>Study ${sb.crisp.toFixed(1)} h today</b> (${esc(sbd.label)}), which is about <b class="num">${pom}</b> × 25-min Pomodoros with 5-min breaks.</div></div>
-        <div class="reco-row"><span class="ic">${smd.e}</span><div><b>${esc(smd.label)}</b> <span class="num" style="color:var(--dim)">(${sm.crisp.toFixed(0)}/100)</span>: ${esc(smd.d)}</div></div>
-        <div class="reco-row"><span class="ic">${lrd.e}</span><div><b>Late risk ${lr.crisp.toFixed(0)}%, ${esc(lrd.label)}.</b> ${esc(lrd.d)}</div></div>
+        <div class="reco-row"><span class="ic" style="background:${sbd.c}"></span><div><b>Study ${sb.crisp.toFixed(1)} h today</b> (${esc(sbd.label)}), which is about <b class="num">${pom}</b> × 25-min Pomodoros with 5-min breaks.</div></div>
+        <div class="reco-row"><span class="ic" style="background:${smd.c}"></span><div><b>${esc(smd.label)}</b> <span class="num" style="color:var(--dim)">(${sm.crisp.toFixed(0)}/100)</span>: ${esc(smd.d)}</div></div>
+        <div class="reco-row"><span class="ic" style="background:${lrd.c}"></span><div><b>Late risk ${lr.crisp.toFixed(0)}%, ${esc(lrd.label)}.</b> ${esc(lrd.d)}</div></div>
       </div></div>`;
 }
 
@@ -524,7 +511,7 @@ function schedule(){ if (!raf) raf = requestAnimationFrame(() => { raf = 0; upda
 function update(){
   if (state.selectedId && !selTask()) state.selectedId = null;
   if (!state.selectedId && state.tasks.length) state.selectedId = state.tasks[0].id;
-  computeAll(); renderQueue(); renderPlan(); renderTip();
+  computeAll(); renderQueue(); renderPlan();
   $('#xp').textContent = state.submitted || 0;
   const t = selTask();
   if (inspectorFor !== (t ? t.id : null)) buildInspector();
@@ -562,7 +549,7 @@ $('#taskForm').addEventListener('submit', e => {
   if (editingId){ Object.assign(state.tasks.find(t => t.id === editingId), data); }
   else { const t = { id:uid(), ...data }; state.tasks.push(t); state.selectedId = t.id; }
   closeModals(); save(); schedule();
-  toast(editingId ? '✏️ Changes saved' : '✨ Added. The fuzzy engine has re-ranked your queue.');
+  toast(editingId ? 'Changes saved' : 'Added. The fuzzy engine has re-ranked your queue.');
 });
 function openModal(sel){ $(sel).classList.add('show'); if (sel === '#archModal') runCoverage(); }
 function closeModals(){ document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show')); }
@@ -577,16 +564,16 @@ $('#queue').addEventListener('click', e => {
   if (!act){ state.selectedId = id; schedule(); save(); return; }
   const a = act.dataset.act;
   if (a === 'edit') openTaskModal(t);
-  if (a === 'dup'){ const c = { ...t, id:uid(), name:t.name + ' (copy)' }; state.tasks.splice(state.tasks.indexOf(t) + 1, 0, c); state.selectedId = c.id; toast('⧉ Duplicated'); }
-  if (a === 'del'){ const idx = state.tasks.indexOf(t); state.tasks.splice(idx, 1); lastUndo = () => { state.tasks.splice(idx, 0, t); state.selectedId = t.id; }; toast(`🗑 Deleted “${t.name}”`, true); }
+  if (a === 'dup'){ const c = { ...t, id:uid(), name:t.name + ' (copy)' }; state.tasks.splice(state.tasks.indexOf(t) + 1, 0, c); state.selectedId = c.id; toast('Duplicated'); }
+  if (a === 'del'){ const idx = state.tasks.indexOf(t); state.tasks.splice(idx, 1); lastUndo = () => { state.tasks.splice(idx, 0, t); state.selectedId = t.id; }; toast(`Deleted “${t.name}”`, true); }
   if (a === 'done'){ const idx = state.tasks.indexOf(t); state.tasks.splice(idx, 1); state.submitted = (state.submitted || 0) + 1;
     lastUndo = () => { state.tasks.splice(idx, 0, t); state.submitted--; state.selectedId = t.id; };
     const rc = item.getBoundingClientRect(); confetti(rc.left + rc.width - 60, rc.top + rc.height / 2);
-    toast(`🎉 Submitted “${t.name}”. Nice work!`, true); }
+    toast(`Submitted “${t.name}”. Nice work!`, true); }
   save(); schedule();
 });
 $('#queue').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('qi')){ e.preventDefault(); state.selectedId = e.target.dataset.id; schedule(); } });
-function resetDemo(){ state.tasks = DEMO(); state.selectedId = state.tasks[0].id; save(); schedule(); toast('↺ Demo scenarios restored'); }
+function resetDemo(){ state.tasks = DEMO(); state.selectedId = state.tasks[0].id; save(); schedule(); toast('Demo scenarios restored'); }
 $('#btnAdd').addEventListener('click', () => openTaskModal(null));
 $('#btnReset').addEventListener('click', resetDemo);
 $('#btnArch').addEventListener('click', () => openModal('#archModal'));
@@ -617,9 +604,9 @@ document.addEventListener('keydown', e => {
    ===================================================================== */
 function fillArch(){
   $('#archIn').innerHTML = `<tr><th>Variable</th><th>Term</th><th>MF</th><th>Params</th></tr>` + Object.entries(INPUTS).map(([k, v]) =>
-    Object.entries(v.terms).map(([tn, d], i) => `<tr><td>${i ? '' : v.icon + ' ' + v.label + ` <span style="color:var(--dim)">[${v.min}–${v.max}]</span>`}</td><td>${tok(k, tn)}</td><td>${d.mf}mf</td><td class="mono">[${d.p.join(', ')}]</td></tr>`).join('')).join('');
+    Object.entries(v.terms).map(([tn, d], i) => `<tr><td>${i ? '' : v.label + ` <span style="color:var(--dim)">[${v.min}–${v.max}]</span>`}</td><td>${tok(k, tn)}</td><td>${d.mf}mf</td><td class="mono">[${d.p.join(', ')}]</td></tr>`).join('')).join('');
   $('#archOut').innerHTML = `<tr><th>Variable</th><th>Term</th><th>MF</th><th>Params</th></tr>` + Object.entries(OUTPUTS).map(([k, v]) =>
-    Object.entries(v.terms).map(([tn, d], i) => `<tr><td>${i ? '' : v.icon + ' ' + v.short + ` <span style="color:var(--dim)">[${v.min}–${v.max}]</span>`}</td><td>${tok(k, tn)}</td><td>${d.mf}mf</td><td class="mono">[${d.p.join(', ')}]</td></tr>`).join('')).join('');
+    Object.entries(v.terms).map(([tn, d], i) => `<tr><td>${i ? '' : v.short + ` <span style="color:var(--dim)">[${v.min}–${v.max}]</span>`}</td><td>${tok(k, tn)}</td><td>${d.mf}mf</td><td class="mono">[${d.p.join(', ')}]</td></tr>`).join('')).join('');
 }
 let coverageDone = false;
 function runCoverage(){
@@ -640,12 +627,12 @@ function runCoverage(){
       n++; if (best <= 0) dead++; if (best < minMax) minMax = best;
     }
     coverageDone = true;
-    $('#coverage').innerHTML = `${dead ? '❌' : '✅'} <b>Exhaustive coverage proof:</b> checked <b class="num">${n.toLocaleString()}</b> input combinations (every slider step of all 4 inputs) in <span class="num">${(performance.now() - t0).toFixed(0)} ms</span>. Dead zones: <b class="num">${dead}</b>. The weakest point still fires a rule with α = <b class="num">${minMax.toFixed(2)}</b>.`;
+    $('#coverage').innerHTML = `<b>Exhaustive coverage proof:</b> checked <b class="num">${n.toLocaleString()}</b> input combinations (every slider step of all 4 inputs) in <span class="num">${(performance.now() - t0).toFixed(0)} ms</span>. Dead zones: <b class="num">${dead}</b>. The weakest point still fires a rule with α = <b class="num">${minMax.toFixed(2)}</b>.`;
   }, 60);
 }
 
 /* =====================================================================
-   17. CONFETTI 🎉
+   17. CONFETTI
    ===================================================================== */
 const cf = $('#confetti'), cctx = cf.getContext('2d'); let parts = [], cfRaf = 0;
 function confetti(x, y){
