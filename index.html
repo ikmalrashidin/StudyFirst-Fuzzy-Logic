@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyFirst — System Overview</title>
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <span class="logo" aria-hidden="true">SF</span>
+      <span class="brand-name">StudyFirst</span>
+    </a>
+    <div class="nav-links">
+      <a href="#overview">Overview</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#variables">Fuzzy Variables</a>
+      <a href="#rules">Rule Base</a>
+      <a href="#inference">Inference</a>
+      <a class="btn primary" href="app.html">Launch System</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================ HERO ============================ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-icon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
+  </defs>
+</svg>
+
+<header class="hero">
+  <div class="wrap">
+   <div class="hero-grid">
+   <div>
+    <p class="eyebrow">Mamdani Fuzzy Inference System</p>
+    <h1>An <span class="grad">explainable fuzzy logic</span> system for prioritising university assignments</h1>
+    <p class="lede">StudyFirst ranks coursework by weighing four imprecise factors together: how close the deadline is, how much of the grade the work is worth, how far along it is and how hard it is. For each assignment it returns a priority score, a recommended daily study time, an execution strategy and a late-submission risk, and it shows which rules led to each decision.</p>
+    <div class="hero-cta">
+      <a class="btn primary lg" href="app.html">Launch the prioritiser</a>
+      <a class="btn lg" href="#inference">See how it calculates</a>
+    </div>
+   </div>
+   <div class="hero-art" aria-hidden="true">
+    <div class="orb"></div>
+    <svg viewBox="0 0 400 400">
+      <defs>
+        <linearGradient id="g-a" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#67e8f9"/></linearGradient>
+        <linearGradient id="g-b" x1="0" x2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+        <linearGradient id="g-c" x1="0" x2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
+      </defs>
+      <g stroke="rgba(255,255,255,.08)">
+        <line x1="40" y1="120" x2="360" y2="120" stroke-dasharray="3 6"/>
+        <line x1="40" y1="210" x2="360" y2="210" stroke-dasharray="3 6"/>
+        <line x1="40" y1="300" x2="360" y2="300" stroke="rgba(255,255,255,.25)"/>
+      </g>
+      <polygon class="fill" points="40,300 40,120 110,120 170,300" fill="#22d3ee" fill-opacity=".10"/>
+      <polygon class="fill" points="130,300 200,120 270,300" fill="#a78bfa" fill-opacity=".12"/>
+      <polygon class="fill" points="230,300 290,120 360,120 360,300" fill="#f472b6" fill-opacity=".10"/>
+      <polyline class="curve" points="40,120 110,120 170,300" stroke="url(#g-a)"/>
+      <polyline class="curve" points="130,300 200,120 270,300" stroke="url(#g-b)"/>
+      <polyline class="curve" points="230,300 290,120 360,120" stroke="url(#g-c)"/>
+      <g class="probe">
+        <line x1="200" y1="96" x2="200" y2="310" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/>
+        <circle cx="200" cy="310" r="6" fill="#fff"/>
+        <circle cx="200" cy="310" r="13" fill="none" stroke="#fff" stroke-opacity=".35"/>
+      </g>
+      <g font-family="JetBrains Mono, monospace" font-size="11" fill="rgba(255,255,255,.55)" text-anchor="middle">
+        <text x="75" y="108">Imminent</text><text x="200" y="108">Soon</text><text x="325" y="108">Distant</text>
+        <text x="40" y="330">0 d</text><text x="200" y="330">deadline</text><text x="360" y="330">14 d</text>
+      </g>
+    </svg>
+    <div class="chip c1">μ<sub>Soon</sub>(x) = <b>0.67</b></div>
+    <div class="chip c2">α = min(μ₁, μ₂) = <b>0.42</b></div>
+   </div>
+   </div>
+    <dl class="stats" id="stats"></dl>
+  </div>
+</header>
+
+<main>
+<!-- ============================ OVERVIEW ============================ -->
+<section id="overview" class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2>What the system does</h2>
+      <p>Students usually sort work by deadline alone. Deadlines matter, but a 30% project that hasn't been started can be more urgent than a 5% quiz that is nearly finished and due sooner. StudyFirst replaces fixed cut-offs with graded, overlapping categories so these trade-offs are handled smoothly.</p>
+    </div>
+    <div class="grid3">
+      <article class="feature">
+        <div class="feature-ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+        <h3>Rank</h3>
+        <p>Every assignment gets a crisp priority score from 0 to 100, and the queue re-orders live as inputs change. The app also shows the Earliest-Deadline-First rank next to it, so you can see where the fuzzy ranking differs from sorting by deadline.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8 14h3M8 17h6"/></svg></div>
+        <h3>Plan</h3>
+        <p>Three more outputs turn the ranking into action: hours of study per day, an execution strategy (from light preparation to emergency triage) and an estimate of the risk of submitting late.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg></div>
+        <h3>Explain</h3>
+        <p>Each decision can be traced back to the input membership degrees, the rules that fired with their firing strengths, and the aggregated output shape that was defuzzified.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ARCHITECTURE ============================ -->
+<section id="architecture" class="section alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2>System architecture</h2>
+      <p>The system is a multi-input, multi-output Mamdani controller. Each assignment goes through five stages, and all four outputs are calculated from one shared set of rule firings.</p>
+    </div>
+    <ol class="pipeline">
+      <li><span class="p-step">Input</span><h4>Crisp inputs</h4><p>Deadline, weightage, progress and difficulty as plain numbers.</p></li>
+      <li><span class="p-step">Step 1</span><h4>Fuzzification</h4><p>Each value is converted into membership degrees μ ∈ [0, 1] for each linguistic term.</p></li>
+      <li><span class="p-step">Step 2</span><h4>Rule evaluation</h4><p>The firing strength α of each of the rules is the minimum of its antecedent degrees (fuzzy AND).</p></li>
+      <li><span class="p-step">Step 3</span><h4>Implication &amp; aggregation</h4><p>Each consequent set is clipped at α (min), and the clipped sets are combined with max.</p></li>
+      <li><span class="p-step">Step 4</span><h4>Defuzzification</h4><p>The centroid of each aggregated set gives the crisp output value.</p></li>
+      <li><span class="p-step">Output</span><h4>Crisp decisions</h4><p>Priority, study block, strategy and late risk, with the dominant linguistic label for each.</p></li>
+    </ol>
+    <table class="spec">
+      <tbody>
+        <tr><th>Inference method</th><td>Mamdani</td></tr>
+        <tr><th>AND operator (t-norm)</th><td>Minimum</td></tr>
+        <tr><th>Implication</th><td>Minimum (clipping)</td></tr>
+        <tr><th>Aggregation (s-norm)</th><td>Maximum</td></tr>
+        <tr><th>Defuzzification</th><td>Centroid (centre of gravity), discretised with <span id="specN"></span> midpoint samples per output universe</td></tr>
+        <tr><th>Membership functions</th><td>Triangular (middle terms) and trapezoidal (shoulder terms)</td></tr>
+        <tr><th>Rule base</th><td>Complete grid: 3 × 3 × 3 × 3 = 81 rules. Every rule names a term for all four inputs.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================ VARIABLES ============================ -->
+<section id="variables" class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2>Fuzzy variables</h2>
+      <p id="varSummary"></p>
+    </div>
+    <h3 class="sub-h">Input variables</h3>
+    <div class="var-grid" id="inputVars"></div>
+    <h3 class="sub-h">Output variables</h3>
+    <div class="var-grid" id="outputVars"></div>
+  </div>
+</section>
+
+<!-- ============================ RULES ============================ -->
+<section id="rules" class="section alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2>Knowledge base</h2>
+      <p id="ruleSummary"></p>
+    </div>
+    <div class="grid3" id="ruleGroups"></div>
+    <details class="rule-details">
+      <summary>View all rules</summary>
+      <div class="table-scroll"><table class="data rules-table" id="ruleTable"></table></div>
+    </details>
+  </div>
+</section>
+
+<!-- ============================ INFERENCE ============================ -->
+<section id="inference" class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <h2>Fuzzy inference calculation</h2>
+      <p>These are the formulas the engine uses. Below them is a worked example that runs the same engine as the app. Change the inputs and every intermediate value updates.</p>
+    </div>
+
+    <div class="formulas">
+      <div class="formula">
+        <h4>1 · Fuzzification</h4>
+        <p class="eq">tri(x; a, b, c) = max(0, min((x − a)/(b − a), (c − x)/(c − b)))</p>
+        <p class="eq">trap(x; a, b, c, d) = max(0, min((x − a)/(b − a), 1, (d − x)/(d − c)))</p>
+        <p class="note">At the edges of a shoulder (a = b or c = d) the matching side is held at 1.</p>
+      </div>
+      <div class="formula">
+        <h4>2 · Rule firing strength</h4>
+        <p class="eq">α<sub>r</sub> = min { μ<sub>A</sub>(x<sub>A</sub>) : A ∈ antecedents(r) }</p>
+        <p class="note">Every rule names a term for all four inputs, so α is the minimum of four membership degrees.</p>
+      </div>
+      <div class="formula">
+        <h4>3 · Implication &amp; aggregation</h4>
+        <p class="eq">μ<sub>agg</sub>(y) = max<sub>r</sub> min(α<sub>r</sub>, μ<sub>C<sub>r</sub></sub>(y))</p>
+        <p class="note">Each rule clips its consequent set at α<sub>r</sub>, and the clipped sets are combined point by point with max.</p>
+      </div>
+      <div class="formula">
+        <h4>4 · Centroid defuzzification</h4>
+        <p class="eq">y* = Σ<sub>i</sub> y<sub>i</sub> · μ<sub>agg</sub>(y<sub>i</sub>) &nbsp;/&nbsp; Σ<sub>i</sub> μ<sub>agg</sub>(y<sub>i</sub>)</p>
+        <p class="note">y<sub>i</sub> = min + (i + ½)·Δ, with Δ = (max − min)/N. If no rule fires, the result is the midpoint of the universe.</p>
+      </div>
+    </div>
+
+    <div class="worked">
+      <div class="worked-head">
+        <h3>Worked example</h3>
+        <div class="presets" id="presets"></div>
+      </div>
+      <div class="sliders" id="sliders"></div>
+
+      <div class="w-step">
+        <h4><span class="p-step">Step 1</span> Fuzzification</h4>
+        <div class="table-scroll"><table class="data" id="tblFuzz"></table></div>
+      </div>
+      <div class="w-step">
+        <h4><span class="p-step">Step 2</span> Rule evaluation <span class="muted" id="firedCount"></span></h4>
+        <div class="table-scroll"><table class="data" id="tblFire"></table></div>
+      </div>
+      <div class="w-step">
+        <h4><span class="p-step">Step 3–4</span> Aggregation &amp; defuzzification</h4>
+        <div class="out-grid" id="outGrid"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap cta-in">
+    <div>
+      <h2>Try it on your own assignments</h2>
+      <p>Add your coursework, adjust the sliders and see the live ranking with a full explanation for each task.</p>
+    </div>
+    <a class="btn primary lg" href="app.html">Launch StudyFirst</a>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">StudyFirst · An Explainable Fuzzy Logic System for Prioritising University Assignments</div>
+</footer>
+
+<script src="fuzzy-engine.js"></script>
+<script src="home.js"></script>
+</body>
+</html>
