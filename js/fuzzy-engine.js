@@ -1,5 +1,5 @@
 'use strict';
-/* Shared by index.html (home) and app.html (prioritiser): variables, rule base, engine. */
+/* Shared by index.html (home) and pages/app.html (prioritiser): variables, rule base, engine. */
 /* =====================================================================
    1. LINGUISTIC VARIABLES
    ===================================================================== */
