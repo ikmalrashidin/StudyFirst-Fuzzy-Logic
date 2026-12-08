@@ -27,56 +27,28 @@
 </nav>
 
 <!-- ============================ HERO ============================ -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <linearGradient id="g-icon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
-  </defs>
-</svg>
-
 <header class="hero">
+  <div class="beams" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="wrap">
-   <div class="hero-grid">
-   <div>
-    <h1>An <span class="grad">explainable fuzzy logic</span> system for prioritising university assignments</h1>
-    <p class="lede">StudyFirst ranks coursework by weighing four imprecise factors together: how close the deadline is, how much of the grade the work is worth, how far along it is and how hard it is. For each assignment it returns a priority score, a recommended daily study time, an execution strategy and a late-submission risk, and it shows which rules led to each decision.</p>
+    <a class="announce" href="#rules">81 fuzzy rules, every combination covered <span>→</span></a>
+    <h1>Know what to do first.</h1>
+    <p class="lede">StudyFirst weighs deadline, grade weight, progress and difficulty to rank your assignments, plan today's study time and explain every decision.</p>
     <div class="hero-cta">
       <a class="btn primary lg" href="pages/app.html">Launch the prioritiser</a>
       <a class="btn lg" href="#inference">See how it calculates</a>
     </div>
-   </div>
-   <div class="hero-art" aria-hidden="true">
-    <div class="orb"></div>
-    <svg viewBox="0 0 400 400">
-      <defs>
-        <linearGradient id="g-a" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#67e8f9"/></linearGradient>
-        <linearGradient id="g-b" x1="0" x2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
-        <linearGradient id="g-c" x1="0" x2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
-      </defs>
-      <g stroke="rgba(255,255,255,.08)">
-        <line x1="40" y1="120" x2="360" y2="120" stroke-dasharray="3 6"/>
-        <line x1="40" y1="210" x2="360" y2="210" stroke-dasharray="3 6"/>
-        <line x1="40" y1="300" x2="360" y2="300" stroke="rgba(255,255,255,.25)"/>
-      </g>
-      <polygon class="fill" points="40,300 40,120 110,120 170,300" fill="#22d3ee" fill-opacity=".10"/>
-      <polygon class="fill" points="130,300 200,120 270,300" fill="#a78bfa" fill-opacity=".12"/>
-      <polygon class="fill" points="230,300 290,120 360,120 360,300" fill="#f472b6" fill-opacity=".10"/>
-      <polyline class="curve" points="40,120 110,120 170,300" stroke="url(#g-a)"/>
-      <polyline class="curve" points="130,300 200,120 270,300" stroke="url(#g-b)"/>
-      <polyline class="curve" points="230,300 290,120 360,120" stroke="url(#g-c)"/>
-      <g class="probe">
-        <line x1="200" y1="96" x2="200" y2="310" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/>
-        <circle cx="200" cy="310" r="6" fill="#fff"/>
-        <circle cx="200" cy="310" r="13" fill="none" stroke="#fff" stroke-opacity=".35"/>
-      </g>
-      <g font-family="JetBrains Mono, monospace" font-size="11" fill="rgba(255,255,255,.55)" text-anchor="middle">
-        <text x="75" y="108">Imminent</text><text x="200" y="108">Soon</text><text x="325" y="108">Distant</text>
-        <text x="40" y="330">0 d</text><text x="200" y="330">deadline</text><text x="360" y="330">14 d</text>
-      </g>
-    </svg>
-    <div class="chip c1">μ<sub>Soon</sub>(x) = <b>0.67</b></div>
-    <div class="chip c2">α = min(μ₁, μ₂) = <b>0.42</b></div>
-   </div>
-   </div>
+
+    <div class="palette">
+      <div class="pal-search" aria-hidden="true">What should I work on today?</div>
+      <div class="pal-list">
+        <div class="pal-label">Example queue, ranked by the engine</div>
+        <div id="palRows"></div>
+      </div>
+      <div class="pal-foot">
+        <span id="palInfo" aria-live="polite"></span>
+        <a href="pages/app.html">Open StudyFirst <kbd>→</kbd></a>
+      </div>
+    </div>
     <dl class="stats" id="stats"></dl>
   </div>
 </header>
@@ -223,6 +195,22 @@
         <h4><span class="p-step">Step 3–4</span> Aggregation &amp; defuzzification</h4>
         <div class="out-grid" id="outGrid"></div>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SHORTCUTS ============================ -->
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Keyboard first.</h2>
+      <p>The prioritiser has shortcuts for the things you do most.</p>
+    </div>
+    <div class="keys">
+      <div><div class="caps"><kbd>N</kbd></div>Add a new assignment</div>
+      <div><div class="caps"><kbd>↑</kbd><kbd>↓</kbd></div>Move through the queue</div>
+      <div><div class="caps"><kbd>R</kbd></div>Show the rule base</div>
+      <div><div class="caps"><kbd>Esc</kbd></div>Close a pop-up</div>
     </div>
   </div>
 </section>

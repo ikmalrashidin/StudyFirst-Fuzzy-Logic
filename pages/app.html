@@ -30,6 +30,26 @@
   </div>
 </header>
 
+<!-- 3D study desk: one object per assignment (js/desk3d.js) -->
+<section class="desk-wrap" aria-label="3D study desk">
+  <div class="card desk-card">
+    <div class="card-h"><h2>Your Study Desk</h2><span class="sub">Click an assignment to view it · drag to look around · the ring shows progress</span></div>
+    <div class="desk">
+      <div class="desk-stage" id="deskStage">
+        <div class="desk-labels" id="deskLabels"></div>
+        <div class="desk-tools" id="deskTools">
+          <button type="button" class="btn primary" id="deskAdd">Add Assignment</button>
+          <button type="button" class="btn" data-view="in" aria-label="Zoom in">＋</button>
+          <button type="button" class="btn" data-view="out" aria-label="Zoom out">−</button>
+          <button type="button" class="btn" data-view="reset">Reset view</button>
+        </div>
+        <p class="desk-msg" id="deskMsg"></p>
+      </div>
+      <aside class="desk-panel" id="deskPanel" aria-live="polite"></aside>
+    </div>
+  </div>
+</section>
+
 <main>
   <!-- LEFT -->
   <section class="col">
@@ -160,5 +180,7 @@
 
 <script src="../js/fuzzy-engine.js"></script>
 <script src="../js/script.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../js/desk3d.js"></script>
 </body>
 </html>
