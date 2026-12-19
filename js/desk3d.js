@@ -40,7 +40,7 @@
   box(17, .5, 9.5, 0x7a5338, 0, -.26, 0);                       // desk top
   box(15, .04, 8, 0x1d2430, 0, .01, .1);                        // desk mat
   for (const x of [-7.9, 7.9]) for (const z of [-4.2, 4.2]) box(.45, 5, .45, 0x573a27, x, -3, z);
-  box(40, 20, .3, 0x171a24, 0, 2, -6.2);                        // wall
+  box(48, 16.5, .3, 0x171a24, 0, 2.75, -6.2);                   // back wall
   // pin board
   box(5, 2.8, .12, 0x6b4a30, -2.4, 3.2, -5.98);
   box(4.7, 2.5, .06, 0xa8794f, -2.4, 3.2, -5.9);
@@ -68,6 +68,44 @@
   shade.rotation.z = .5;
   const lamp = new THREE.SpotLight(0xffe2b0, 1.5, 30, .24, .6, 1);
   lamp.position.set(-5.9, 5.2, -2.4); scene.add(lamp, lamp.target);
+
+  /* The rest of the room: floor, walls, ceiling and furniture, so there is somewhere to walk. */
+  const FLOOR = -5.5, CEIL = 11, RX = 24, RZ = 24;
+  function plane(w, h, color, x, y, z, rx, ry){
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat(color, { emissive:color, emissiveIntensity:.3 }));
+    m.position.set(x, y, z); m.rotation.set(rx, ry, 0); m.receiveShadow = true; scene.add(m); return m;
+  }
+  plane(48, 30, 0x3d2c20, 0, FLOOR, 9, -Math.PI / 2, 0);        // floor
+  plane(48, 30, 0x2d3244, 0, CEIL, 9, Math.PI / 2, 0);          // ceiling (faces down, so it is invisible from above)
+  plane(30, 16.5, 0x262c40, -RX, 2.75, 9, 0, Math.PI / 2);      // left wall
+  plane(30, 16.5, 0x262c40, RX, 2.75, 9, 0, -Math.PI / 2);      // right wall
+  plane(48, 16.5, 0x212637, 0, 2.75, RZ, 0, Math.PI);           // front wall
+  box(26, .06, 18, 0x2b3350, 0, FLOOR + .03, 3).castShadow = false;   // rug under the desk
+  // ceiling light
+  cyl(1.6, 1.6, .25, 0xfff1d6, 0, CEIL - .12, 8).material.emissive = new THREE.Color(0xffe9c8);
+  const roomLight = new THREE.PointLight(0xffe9c8, 1, 80); roomLight.position.set(0, CEIL - 2, 8); scene.add(roomLight);
+  const winLight = new THREE.PointLight(0x8fb0ff, .7, 30); winLight.position.set(-RX + 3, 3, 8); scene.add(winLight);
+  // window on the left wall
+  box(.25, 7.4, 9.4, 0x3b2a1f, -RX + .12, 3, 8);
+  mesh(new THREE.BoxGeometry(.12, 6.6, 8.6), mat(0x6e8fd6, { emissive:0x4b6fb8, emissiveIntensity:.7 }), -RX + .22, 3, 8).castShadow = false;
+  box(.3, .2, 9.8, 0x3b2a1f, -RX + .2, -.7, 8);                 // sill
+  box(.3, 6.6, .18, 0x3b2a1f, -RX + .25, 3, 8);                 // window bars
+  box(.3, .18, 8.6, 0x3b2a1f, -RX + .25, 3, 8);
+  // door and bookcase on the right wall
+  box(.25, 11, 5, 0x573a27, RX - .12, FLOOR + 5.5, 1);
+  cyl(.18, .18, .3, 0xc9a227, RX - .4, FLOOR + 5.3, -.9).rotation.z = Math.PI / 2;
+  box(.3, 12, 9.4, 0x4a3223, RX - .3, FLOOR + 6, 13);               // open bookcase: back, sides, top
+  [8.3, 17.7].forEach(z => box(2.2, 12, .25, 0x4a3223, RX - 1.3, FLOOR + 6, z));
+  box(2.2, .3, 9.4, 0x4a3223, RX - 1.3, FLOOR + 12, 13);
+  [0, 1, 2, 3].forEach(row => {
+    const y = FLOOR + 1 + row * 2.9;
+    box(2.1, .2, 9.4, 0x6b4a30, RX - 1.3, y, 13);
+    for (let i = 0; i < 11; i++) box(1.4, 1.9 + ((i * 7 + row * 3) % 5) * .1, .5, [0x4f7cac, 0xc9a227, 0xb9453f, 0x3f8f6b, 0x7c5cbf, 0xd9c8a0][(i + row * 2) % 6], RX - 1.5, y + 1.05, 8.9 + i * .78);
+  });
+  // plant in the corner
+  cyl(1, .8, 1.6, 0xb5603b, -RX + 2.2, FLOOR + .8, RZ - 2.2);
+  mesh(new THREE.IcosahedronGeometry(1.7, 0), mat(0x3f9e66, { flatShading:true }), -RX + 2.2, FLOOR + 3.3, RZ - 2.2);
+  mesh(new THREE.IcosahedronGeometry(1.1, 0), mat(0x2f8556, { flatShading:true }), -RX + 3.1, FLOOR + 4.6, RZ - 1.6);
 
   /* ---------------- assignment objects ---------------- */
   function laptop(g, accent){
@@ -224,6 +262,51 @@
   $('#deskAdd').addEventListener('click', () => openTaskModal(null));
 
   const view = { yaw:0, pitch:.66, zoom:1 };
+  /* Walk mode: first-person camera standing on the floor. yaw > 0 turns left, pitch > 0 looks up. */
+  const ORBIT_FOV = 38, WALK_FOV = 68, EYE = 5.2;
+  const walk = { x:0, z:11.5, yaw:0, pitch:-.4 };
+  const keys = new Set(), pad = { f:0, b:0, l:0, r:0 };
+  let walking = false, mix = 0, run = false;
+  const WALK_KEYS = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
+  const busy = e => /^(input|select|textarea)$/i.test(e.target.tagName) || document.querySelector('.overlay.show');
+  function setWalking(on){
+    walking = on;
+    if (on && mix === 0) Object.assign(walk, { x:0, z:11.5, yaw:0, pitch:-.4 });
+    stage.classList.toggle('walking', on);
+    $('#deskWalk').textContent = on ? 'Stop walking' : 'Walk around';
+    keys.clear(); Object.keys(pad).forEach(k => pad[k] = 0);
+    if (on && document.activeElement) document.activeElement.blur();
+  }
+  window.addEventListener('keydown', e => {
+    run = e.shiftKey;
+    if (!walking || !visible || busy(e)) return;
+    const k = e.key.toLowerCase();
+    if (WALK_KEYS.includes(k)){ keys.add(k); e.preventDefault(); e.stopPropagation(); }   // capture: beats the queue's arrow-key shortcuts
+  }, true);
+  window.addEventListener('keyup', e => { run = e.shiftKey; keys.delete(e.key.toLowerCase()); }, true);
+  window.addEventListener('blur', () => keys.clear());
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && walking) setWalking(false); });
+  $('#deskPad').addEventListener('pointerdown', e => { const b = e.target.closest('[data-pad]'); if (b){ pad[b.dataset.pad] = 1; b.setPointerCapture(e.pointerId); } });
+  const padOff = e => { const b = e.target.closest('[data-pad]'); if (b) pad[b.dataset.pad] = 0; };
+  $('#deskPad').addEventListener('pointerup', padOff);
+  $('#deskPad').addEventListener('pointercancel', padOff);
+  function collide(){
+    walk.x = clamp(walk.x, -21.5, 20.5); walk.z = clamp(walk.z, -5.2, 22.5);
+    const hx = 9.4, hz = 5.65;                                   // the desk, grown by the player's radius
+    if (Math.abs(walk.x) < hx && Math.abs(walk.z) < hz){
+      if (hx - Math.abs(walk.x) < hz - Math.abs(walk.z)) walk.x = (walk.x < 0 ? -1 : 1) * hx;
+      else walk.z = (walk.z < 0 ? -1 : 1) * hz;
+    }
+  }
+  function stepWalk(dt){
+    const down = (k, p) => keys.has(k) || pad[p] ? 1 : 0;
+    const f = down('w', 'f') + down('arrowup', 'f') - down('s', 'b') - down('arrowdown', 'b');
+    const r = down('d', 'r') - down('a', 'l'), turn = (keys.has('arrowright') ? 1 : 0) - (keys.has('arrowleft') ? 1 : 0);
+    walk.yaw -= turn * 1.8 * dt;
+    const fw = clamp(f, -1, 1), sp = (run ? 16 : 9) * dt * (fw && r ? .707 : 1), sy = Math.sin(walk.yaw), cy = Math.cos(walk.yaw);
+    walk.x += (-sy * fw + cy * r) * sp; walk.z += (-cy * fw - sy * r) * sp;
+    collide();
+  }
   const ray = new THREE.Raycaster(), pointer = new THREE.Vector2();
   function pick(e){
     const r = renderer.domElement.getBoundingClientRect();
@@ -239,6 +322,7 @@
     if (!drag){ hoverId = pick(e); cv.style.cursor = hoverId ? 'pointer' : 'grab'; return; }
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+    if (walking){ walk.yaw += dx * .004; walk.pitch = clamp(walk.pitch + dy * .004, -1.2, 1); return; }   // drag the world, Street View style
     view.yaw = clamp(view.yaw - dx * .005, -.8, .8);
     view.pitch = clamp(view.pitch + dy * .004, .3, 1.25);
   });
@@ -246,7 +330,8 @@
   cv.addEventListener('pointercancel', () => drag = null);
   $('#deskTools').addEventListener('click', e => {
     const b = e.target.closest('[data-view]'); if (!b) return;
-    if (b.dataset.view === 'reset') Object.assign(view, { yaw:0, pitch:.66, zoom:1 });
+    if (b.dataset.view === 'walk') return setWalking(!walking);
+    if (b.dataset.view === 'reset'){ setWalking(false); Object.assign(view, { yaw:0, pitch:.66, zoom:1 }); }
     else view.zoom = clamp(view.zoom * (b.dataset.view === 'in' ? .85 : 1.18), .55, 1.5);
   });
 
@@ -258,18 +343,33 @@
     const side = getComputedStyle(panel).position === 'absolute' ? panel.offsetWidth + 14 : 0;
     camera.aspect = W / H;
     camera.setViewOffset(W, H, side / 2, 0, W, H);          // centre the desk in the space left of the panel
-    dist = Math.max(15, 16.5 / (2 * Math.tan(camera.fov * Math.PI / 360) * Math.max(.3, (W - side) / H)));
+    dist = Math.max(15, 16.5 / (2 * Math.tan(ORBIT_FOV * Math.PI / 360) * Math.max(.3, (W - side) / H)));
   }
   new ResizeObserver(resize).observe(stage);
   resize();
 
   const v3 = new THREE.Vector3(), clockT = new THREE.Clock();
+  const pa = new THREE.Vector3(), pb = new THREE.Vector3(), look = new THREE.Vector3(0, .9, -.6), up = new THREE.Vector3(0, 1, 0);
+  const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), m4 = new THREE.Matrix4(), eul = new THREE.Euler(0, 0, 0, 'YXZ');
+  function placeCamera(dt){
+    const d = dist * view.zoom;
+    pa.set(Math.sin(view.yaw) * Math.cos(view.pitch) * d, Math.sin(view.pitch) * d + .6, Math.cos(view.yaw) * Math.cos(view.pitch) * d);
+    m4.lookAt(pa, look, up); qa.setFromRotationMatrix(m4);
+    mix = clamp(mix + (walking ? 1 : -1) * dt / (calm ? .01 : .9), 0, 1);
+    if (walking) stepWalk(dt);
+    const e = mix * mix * (3 - 2 * mix);
+    if (mix > 0){                                                // blend between the orbit camera and the walking camera
+      pb.set(walk.x, EYE, walk.z); eul.set(walk.pitch, walk.yaw, 0); qb.setFromEuler(eul);
+      camera.position.lerpVectors(pa, pb, e); camera.quaternion.copy(qa).slerp(qb, e);
+    } else { camera.position.copy(pa); camera.quaternion.copy(qa); }
+    const fov = ORBIT_FOV + (WALK_FOV - ORBIT_FOV) * e;
+    if (camera.fov !== fov){ camera.fov = fov; camera.updateProjectionMatrix(); }
+    camera.updateMatrixWorld();
+    return e;
+  }
   function frame(){
     const dt = Math.min(clockT.getDelta(), .05), time = clockT.elapsedTime, ease = calm ? 1 : 1 - Math.pow(.001, dt);
-    const d = dist * view.zoom;
-    camera.position.set(Math.sin(view.yaw) * Math.cos(view.pitch) * d, Math.sin(view.pitch) * d + .6, Math.cos(view.yaw) * Math.cos(view.pitch) * d);
-    camera.lookAt(0, .9, -.6);
-    camera.updateMatrixWorld();
+    const blend = placeCamera(dt);
 
     for (const [id, it] of items){
       const g = it.group;
@@ -284,6 +384,8 @@
       if (below) v3.set(g.position.x, 0, g.position.z + 1.45 * s);
       else v3.set(g.position.x, (2 + (it.index % 2) * .85) * s, g.position.z);
       v3.project(camera);
+      const gone = blend > .5 && (v3.z > 1 || Math.abs(v3.x) > 1.1 || Math.abs(v3.y) > 1.1);   // behind or beside the walker
+      it.label.style.visibility = gone ? 'hidden' : '';
       const half = it.label.offsetWidth / 2, h = it.label.offsetHeight;
       const x = clamp((v3.x + 1) / 2 * W, half + 4, W - half - 4);
       const y = clamp((1 - v3.y) / 2 * H - (below ? (it.index % 2 ? -h * .55 : 0) : h), 4, H - h - 4);
