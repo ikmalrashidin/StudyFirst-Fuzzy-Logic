@@ -30,6 +30,34 @@
   </div>
 </header>
 
+<!-- 3D study desk: one object per assignment (js/desk3d.js) -->
+<section class="desk-wrap" aria-label="3D study desk">
+  <div class="card desk-card">
+    <div class="card-h"><h2>Your Study Desk</h2><span class="sub">Click an assignment to view it · drag to look around · or walk around the room</span></div>
+    <div class="desk">
+      <div class="desk-stage" id="deskStage">
+        <div class="desk-labels" id="deskLabels"></div>
+        <div class="desk-tools" id="deskTools">
+          <button type="button" class="btn primary" id="deskAdd">Add Assignment</button>
+          <button type="button" class="btn" data-view="in" aria-label="Zoom in">＋</button>
+          <button type="button" class="btn" data-view="out" aria-label="Zoom out">−</button>
+          <button type="button" class="btn" data-view="reset">Reset view</button>
+          <button type="button" class="btn" data-view="walk" id="deskWalk">Walk around</button>
+        </div>
+        <p class="desk-hint" id="deskHint">W A S D or arrows to move · drag to look · Shift to run · click an object · Esc to stop</p>
+        <div class="desk-pad" id="deskPad" aria-label="Walking controls">
+          <button type="button" data-pad="f" aria-label="Forward">▲</button>
+          <button type="button" data-pad="l" aria-label="Step left">◀</button>
+          <button type="button" data-pad="b" aria-label="Back">▼</button>
+          <button type="button" data-pad="r" aria-label="Step right">▶</button>
+        </div>
+        <p class="desk-msg" id="deskMsg"></p>
+      </div>
+      <aside class="desk-panel" id="deskPanel" aria-live="polite"></aside>
+    </div>
+  </div>
+</section>
+
 <main>
   <!-- LEFT -->
   <section class="col">
@@ -81,6 +109,23 @@
     </div>
   </section>
 </main>
+
+<!-- Centre of Gravity: graph and worked calculation (js/cog.js) -->
+<section class="cog-wrap">
+  <div class="card">
+    <div class="card-h"><h2><span class="step">STEP 4</span> Centre of Gravity (COG)</h2><span class="sub">Calculation and graph for the selected assignment</span></div>
+    <div class="tabs" id="cogTabs"></div>
+    <div class="cog-grid">
+      <div>
+        <canvas class="cog-graph" id="cogGraph" role="img" aria-label="Aggregated output set with its centre of gravity"></canvas>
+        <p class="cog-read mono" id="cogRead"></p>
+        <p class="foot-note">Bars are the aggregated membership at 100 midpoint samples; dashed lines are the output terms. The triangle marks the balance point of the shaded area: the COG.</p>
+        <details class="cog-all"><summary>Show every non-zero sample</summary><div id="cogAll"></div></details>
+      </div>
+      <div id="cogCalc"></div>
+    </div>
+  </div>
+</section>
 
 <section class="rules-wrap">
   <div class="card" id="drawer">
@@ -160,5 +205,8 @@
 
 <script src="../js/fuzzy-engine.js"></script>
 <script src="../js/script.js"></script>
+<script src="../js/cog.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../js/desk3d.js"></script>
 </body>
 </html>

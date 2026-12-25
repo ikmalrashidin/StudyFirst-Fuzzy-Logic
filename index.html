@@ -21,62 +21,35 @@
       <a href="#variables">Fuzzy Variables</a>
       <a href="#rules">Rule Base</a>
       <a href="#inference">Inference</a>
+      <a href="#about">About the project</a>
       <a class="btn primary" href="pages/app.html">Launch System</a>
     </div>
   </div>
 </nav>
 
 <!-- ============================ HERO ============================ -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <linearGradient id="g-icon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
-  </defs>
-</svg>
-
 <header class="hero">
+  <div class="beams" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="wrap">
-   <div class="hero-grid">
-   <div>
-    <h1>An <span class="grad">explainable fuzzy logic</span> system for prioritising university assignments</h1>
-    <p class="lede">StudyFirst ranks coursework by weighing four imprecise factors together: how close the deadline is, how much of the grade the work is worth, how far along it is and how hard it is. For each assignment it returns a priority score, a recommended daily study time, an execution strategy and a late-submission risk, and it shows which rules led to each decision.</p>
+    <a class="announce" href="#rules">81 fuzzy rules, every combination covered <span>→</span></a>
+    <h1>Know what to do first.</h1>
+    <p class="lede">StudyFirst weighs deadline, grade weight, progress and difficulty to rank your assignments, plan today's study time and explain every decision.</p>
     <div class="hero-cta">
       <a class="btn primary lg" href="pages/app.html">Launch the prioritiser</a>
       <a class="btn lg" href="#inference">See how it calculates</a>
     </div>
-   </div>
-   <div class="hero-art" aria-hidden="true">
-    <div class="orb"></div>
-    <svg viewBox="0 0 400 400">
-      <defs>
-        <linearGradient id="g-a" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#67e8f9"/></linearGradient>
-        <linearGradient id="g-b" x1="0" x2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
-        <linearGradient id="g-c" x1="0" x2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
-      </defs>
-      <g stroke="rgba(255,255,255,.08)">
-        <line x1="40" y1="120" x2="360" y2="120" stroke-dasharray="3 6"/>
-        <line x1="40" y1="210" x2="360" y2="210" stroke-dasharray="3 6"/>
-        <line x1="40" y1="300" x2="360" y2="300" stroke="rgba(255,255,255,.25)"/>
-      </g>
-      <polygon class="fill" points="40,300 40,120 110,120 170,300" fill="#22d3ee" fill-opacity=".10"/>
-      <polygon class="fill" points="130,300 200,120 270,300" fill="#a78bfa" fill-opacity=".12"/>
-      <polygon class="fill" points="230,300 290,120 360,120 360,300" fill="#f472b6" fill-opacity=".10"/>
-      <polyline class="curve" points="40,120 110,120 170,300" stroke="url(#g-a)"/>
-      <polyline class="curve" points="130,300 200,120 270,300" stroke="url(#g-b)"/>
-      <polyline class="curve" points="230,300 290,120 360,120" stroke="url(#g-c)"/>
-      <g class="probe">
-        <line x1="200" y1="96" x2="200" y2="310" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/>
-        <circle cx="200" cy="310" r="6" fill="#fff"/>
-        <circle cx="200" cy="310" r="13" fill="none" stroke="#fff" stroke-opacity=".35"/>
-      </g>
-      <g font-family="JetBrains Mono, monospace" font-size="11" fill="rgba(255,255,255,.55)" text-anchor="middle">
-        <text x="75" y="108">Imminent</text><text x="200" y="108">Soon</text><text x="325" y="108">Distant</text>
-        <text x="40" y="330">0 d</text><text x="200" y="330">deadline</text><text x="360" y="330">14 d</text>
-      </g>
-    </svg>
-    <div class="chip c1">μ<sub>Soon</sub>(x) = <b>0.67</b></div>
-    <div class="chip c2">α = min(μ₁, μ₂) = <b>0.42</b></div>
-   </div>
-   </div>
+
+    <div class="palette">
+      <div class="pal-search" aria-hidden="true">What should I work on today?</div>
+      <div class="pal-list">
+        <div class="pal-label">Example queue, ranked by the engine</div>
+        <div id="palRows"></div>
+      </div>
+      <div class="pal-foot">
+        <span id="palInfo" aria-live="polite"></span>
+        <a href="pages/app.html">Open StudyFirst <kbd>→</kbd></a>
+      </div>
+    </div>
     <dl class="stats" id="stats"></dl>
   </div>
 </header>
@@ -224,6 +197,106 @@
         <div class="out-grid" id="outGrid"></div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ============================ SHORTCUTS ============================ -->
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Keyboard first.</h2>
+      <p>The prioritiser has shortcuts for the things you do most.</p>
+    </div>
+    <div class="keys">
+      <div><div class="caps"><kbd>N</kbd></div>Add a new assignment</div>
+      <div><div class="caps"><kbd>↑</kbd><kbd>↓</kbd></div>Move through the queue</div>
+      <div><div class="caps"><kbd>R</kbd></div>Show the rule base</div>
+      <div><div class="caps"><kbd>Esc</kbd></div>Close a pop-up</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ PROJECT SUMMARY ============================ -->
+<section id="about" class="section alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>About the project</h2>
+    </div>
+    <div class="about-row">
+      <article>
+        <h3><span class="about-n">01</span>Description</h3>
+        <p>Students enter their assignments, and StudyFirst ranks them by deadline, grade weight, progress and difficulty.</p>
+      </article>
+      <article>
+        <h3><span class="about-n">02</span>Problem</h3>
+        <p>Sorting by deadline alone ignores grade weight, progress and difficulty, so important work can start too late.</p>
+      </article>
+      <article>
+        <h3><span class="about-n">03</span>Objective</h3>
+        <p>Create explainable study priorities using Mamdani fuzzy inference and a clear priority score.</p>
+      </article>
+    </div>
+    <div class="about-pair">
+      <article class="about-card">
+        <h3><span class="about-n">04</span>Target audience</h3>
+        <ul class="about-list">
+          <li>University students</li>
+          <li>Students with many deadlines</li>
+          <li>AI and fuzzy logic students</li>
+          <li>Lecturers and educators</li>
+        </ul>
+      </article>
+      <article class="about-card">
+        <h3><span class="about-n">05</span>Usage model</h3>
+        <p>Start as a free study tool and expand through optional features.</p>
+        <ul class="about-plans">
+          <li><b>Free</b>Core prioritiser</li>
+          <li><b>Premium</b>Reminders &amp; sync</li>
+          <li><b>Education</b>Classroom mode</li>
+        </ul>
+      </article>
+    </div>
+    <article class="about-card about-swot">
+      <h3><span class="about-n">06</span>SWOT analysis</h3>
+      <div class="swot">
+        <section class="swot-s">
+          <h4>Strengths</h4>
+          <ul>
+            <li>Every ranking can be traced to the rules behind it</li>
+            <li>81 rules cover every combination of input terms</li>
+            <li>Gives study hours, strategy and late risk, not just a rank</li>
+            <li>Runs in the browser with no account needed</li>
+          </ul>
+        </section>
+        <section class="swot-w">
+          <h4>Weaknesses</h4>
+          <ul>
+            <li>Students must enter and update everything by hand</li>
+            <li>Results depend on honest progress and difficulty estimates</li>
+            <li>Rules are fixed and do not adapt to each student</li>
+            <li>Data stays in one browser, with no sync or backup</li>
+          </ul>
+        </section>
+        <section class="swot-o">
+          <h4>Opportunities</h4>
+          <ul>
+            <li>Import deadlines from calendars or learning platforms</li>
+            <li>Tune the rules using feedback from real students</li>
+            <li>Use it in class to teach fuzzy logic</li>
+            <li>Add reminders and a mobile app</li>
+          </ul>
+        </section>
+        <section class="swot-t">
+          <h4>Threats</h4>
+          <ul>
+            <li>Students may stay with familiar planners and to-do apps</li>
+            <li>AI assistants can also suggest study plans</li>
+            <li>Users may stop updating their tasks during busy weeks</li>
+            <li>Poor estimates could lead to bad advice and lost trust</li>
+          </ul>
+        </section>
+      </div>
+    </article>
   </div>
 </section>
 

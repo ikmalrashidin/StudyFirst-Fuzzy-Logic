@@ -92,7 +92,7 @@ function layoutCallouts(ctx, items, bounds){
 }
 function drawCallout(ctx, it, color){
   rrect(ctx, it.bx, it.by, it.bw, it.bh, 5);
-  ctx.fillStyle = 'rgba(15,23,42,.94)'; ctx.fill();
+  ctx.fillStyle = 'rgba(18,19,23,.94)'; ctx.fill();
   ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.stroke();
   ctx.fillStyle = '#f1f5f9'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.fillText(it.text, it.bx + 6, it.by + it.bh / 2 + .5);
@@ -213,7 +213,7 @@ function drawInputMF(cv, k, x){
   const V = INPUTS[k], { ctx, w, h } = prep(cv, 120);
   const P = { l:30, r:10, t:18, b:20 }, pw = w - P.l - P.r, ph = h - P.t - P.b;
   const X = v => P.l + (v - V.min) / (V.max - V.min) * pw, Y = m => P.t + (1 - m) * ph;
-  ctx.fillStyle = '#090f1d'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#0b0c0f'; ctx.fillRect(0, 0, w, h);
   // grid
   ctx.font = `10px ${MONO}`; ctx.textBaseline = 'middle';
   for (const m of [0, .5, 1]){
@@ -258,7 +258,7 @@ function drawInputMF(cv, k, x){
   ctx.setLineDash([]);
   for (const o of active){
     ctx.beginPath(); ctx.arc(cx, Y(o.mu), 4.5, 0, Math.PI * 2);
-    ctx.fillStyle = o.d.c; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#090f1d'; ctx.stroke();
+    ctx.fillStyle = o.d.c; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#0b0c0f'; ctx.stroke();
   }
   ctx.font = `10.5px ${MONO}`;
   const items = layoutCallouts(ctx, active.map(o => ({ px:cx, py:Y(o.mu), text:`(${x.toFixed(V.dec)}, ${o.mu.toFixed(2)})`, c:o.d.c })), { l:P.l + 2, r:w - 4, t:2, b:Y(0) - 1 });
@@ -272,7 +272,7 @@ function drawOutput(cv, k, o){
   const V = OUTPUTS[k], { ctx, w, h } = prep(cv, 215);
   const P = { l:32, r:12, t:40, b:24 }, pw = w - P.l - P.r, ph = h - P.t - P.b;
   const X = v => P.l + (v - V.min) / (V.max - V.min) * pw, Y = m => P.t + (1 - m) * ph;
-  ctx.fillStyle = '#090f1d'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#0b0c0f'; ctx.fillRect(0, 0, w, h);
   ctx.font = `10px ${MONO}`; ctx.textBaseline = 'middle';
   for (const m of [0, .5, 1]){
     ctx.strokeStyle = m === 0 ? 'rgba(148,163,184,.35)' : 'rgba(148,163,184,.13)'; ctx.lineWidth = 1;
@@ -345,7 +345,7 @@ const SURF = { nx:70, ny:44, key:'', off:document.createElement('canvas') };
 function drawSurface(t){
   const cv = $('#surface'), { ctx, w, h } = prep(cv, 260);
   const P = { l:40, r:12, t:12, b:30 }, pw = w - P.l - P.r, ph = h - P.t - P.b;
-  ctx.fillStyle = '#090f1d'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#0b0c0f'; ctx.fillRect(0, 0, w, h);
   if (!t){ ctx.fillStyle = '#64748b'; ctx.textAlign = 'center'; ctx.font = '13px sans-serif'; ctx.fillText('Select an assignment', w / 2, h / 2); return; }
   const key = t.weightage + '|' + t.difficulty;
   if (SURF.key !== key){
@@ -383,7 +383,7 @@ function drawSurface(t){
   ctx.font = `700 11px ${MONO}`;
   const label = sc.toFixed(1), lw = ctx.measureText(label).width + 14;
   const lx = clamp(cx + 10, P.l + 2, P.l + pw - lw - 2), ly = clamp(cy - 24, P.t + 2, P.t + ph - 20);
-  rrect(ctx, lx, ly, lw, 18, 6); ctx.fillStyle = 'rgba(15,23,42,.92)'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.stroke();
+  rrect(ctx, lx, ly, lw, 18, 6); ctx.fillStyle = 'rgba(18,19,23,.92)'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, lx + 7, ly + 9.5);
   cv._geo = { P, pw, ph };
   $('#surfSub').textContent = `Weightage ${t.weightage}% · Difficulty ${(+t.difficulty).toFixed(1)} · ○ = other tasks · click to move`;
@@ -521,6 +521,7 @@ function update(){
   renderKPIs(r); renderExplainer(t, r);
   for (const k of Object.keys(OUTPUTS)) drawOutput($('#oc-' + k), k, r ? r.outputs[k] : null);
   drawSurface(t); updateRules(r);
+  document.dispatchEvent(new Event('sf:update'));   // keeps the 3D desk in step
 }
 
 /* =====================================================================
@@ -528,7 +529,13 @@ function update(){
    ===================================================================== */
 let editingId = null;
 const F = { name:$('#fName'), emoji:$('#fEmoji'), deadline:$('#fDeadline'), weightage:$('#fWeightage'), progress:$('#fProgress'), difficulty:$('#fDifficulty') };
-function syncFormOutputs(){ for (const k of Object.keys(INPUTS)) $('#o' + k[0].toUpperCase() + k.slice(1)).textContent = INPUTS[k].fmt(parseFloat(F[k].value)); }
+function syncFormOutputs(){
+  for (const [k, v] of Object.entries(INPUTS)){
+    const x = parseFloat(F[k].value);
+    $('#o' + k[0].toUpperCase() + k.slice(1)).textContent = v.fmt(x);
+    F[k].style.setProperty('--pct', (x - v.min) / (v.max - v.min) * 100 + '%');   // red fill follows the handle
+  }
+}
 Object.keys(INPUTS).forEach(k => F[k].addEventListener('input', syncFormOutputs));
 function openTaskModal(t){
   editingId = t ? t.id : null;
@@ -555,22 +562,28 @@ function openModal(sel){ $(sel).classList.add('show'); if (sel === '#archModal')
 function closeModals(){ document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show')); }
 document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeModals(); }));
 
-$('#queue').addEventListener('click', e => {
-  const act = e.target.closest('[data-act]');
-  if (act && act.dataset.act === 'add') return openTaskModal(null);
-  if (act && act.dataset.act === 'reset') return resetDemo();
-  const item = e.target.closest('.qi'); if (!item) return;
-  const id = item.dataset.id, t = state.tasks.find(x => x.id === id);
-  if (!act){ state.selectedId = id; schedule(); save(); return; }
-  const a = act.dataset.act;
+/* Edit, duplicate, delete or submit one assignment. Used by the queue and the 3D desk.
+   originRect is where the click happened, for the confetti. */
+function taskAction(a, id, originRect){
+  const t = state.tasks.find(x => x.id === id); if (!t) return;
+  window.lastTaskAction = { id, act:a };
   if (a === 'edit') openTaskModal(t);
   if (a === 'dup'){ const c = { ...t, id:uid(), name:t.name + ' (copy)' }; state.tasks.splice(state.tasks.indexOf(t) + 1, 0, c); state.selectedId = c.id; toast('Duplicated'); }
   if (a === 'del'){ const idx = state.tasks.indexOf(t); state.tasks.splice(idx, 1); lastUndo = () => { state.tasks.splice(idx, 0, t); state.selectedId = t.id; }; toast(`Deleted “${t.name}”`, true); }
   if (a === 'done'){ const idx = state.tasks.indexOf(t); state.tasks.splice(idx, 1); state.submitted = (state.submitted || 0) + 1;
     lastUndo = () => { state.tasks.splice(idx, 0, t); state.submitted--; state.selectedId = t.id; };
-    const rc = item.getBoundingClientRect(); confetti(rc.left + rc.width - 60, rc.top + rc.height / 2);
+    confetti(originRect.left + originRect.width - 60, originRect.top + originRect.height / 2);
     toast(`Submitted “${t.name}”. Nice work!`, true); }
   save(); schedule();
+}
+$('#queue').addEventListener('click', e => {
+  const act = e.target.closest('[data-act]');
+  if (act && act.dataset.act === 'add') return openTaskModal(null);
+  if (act && act.dataset.act === 'reset') return resetDemo();
+  const item = e.target.closest('.qi'); if (!item) return;
+  const id = item.dataset.id;
+  if (!act){ state.selectedId = id; schedule(); save(); return; }
+  taskAction(act.dataset.act, id, item.getBoundingClientRect());
 });
 $('#queue').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('qi')){ e.preventDefault(); state.selectedId = e.target.dataset.id; schedule(); } });
 function resetDemo(){ state.tasks = DEMO(); state.selectedId = state.tasks[0].id; save(); schedule(); toast('Demo scenarios restored'); }

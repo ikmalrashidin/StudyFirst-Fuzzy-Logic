@@ -140,6 +140,10 @@ $('sliders').innerHTML = inKeys.map(k => {
 for (const k of inKeys) $('in_' + k).addEventListener('input', e => { state[k] = +e.target.value; render(); });
 
 function render(){
+  for (const k of inKeys){
+    const v = INPUTS[k];
+    $('in_' + k).style.setProperty('--pct', (state[k] - v.min) / (v.max - v.min) * 100 + '%');
+  }
   for (const k of inKeys) $('val_' + k).textContent = INPUTS[k].fmt(state[k]);
   const res = homeEngine.evaluate(state);
 
@@ -178,7 +182,7 @@ function render(){
       for (let i = 0; i < o.xs.length; i++) d += ` L${sx(o.xs[i]).toFixed(1)},${sy(o.agg[i]).toFixed(1)}`;
       d += ` L${sx(o.xs[o.xs.length - 1]).toFixed(1)},${sy(0)} Z`;
       const cx = sx(o.crisp).toFixed(1);
-      return `<path d="${d}" fill="#818cf8" fill-opacity=".45" stroke="#c7d2fe" stroke-width="1.5"/>
+      return `<path d="${d}" fill="#ff6363" fill-opacity=".3" stroke="#ff8f8f" stroke-width="1.5"/>
         <line x1="${cx}" x2="${cx}" y1="${sy(1)}" y2="${sy(0)}" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 3"/>
         <text x="${cx}" y="${sy(1) - 2}" text-anchor="middle" style="fill:#fff">y*</text>`;
     };
@@ -196,6 +200,22 @@ function render(){
 }
 render();
 
+/* ---------------- Hero preview: the example presets ranked by the real engine ---------------- */
+const palItems = PRESETS.map(p => ({ p, out: homeEngine.evaluate(p).outputs }))
+  .sort((a, b) => b.out.priorityScore.crisp - a.out.priorityScore.crisp);
+const palTerm = (item, k) => OUTPUTS[k].terms[item.out[k].winner];
+$('palRows').innerHTML = palItems.map((it, i) => `<button type="button" class="pal-row" data-i="${i}">
+  <span class="pal-rank" style="--c:${palTerm(it, 'priorityScore').c}">${i + 1}</span>
+  <span class="pal-name">${esc(it.p.name)} <span class="pal-sub">&nbsp;${esc(palTerm(it, 'priorityScore').label)}</span></span>
+  <span class="pal-score">${it.out.priorityScore.crisp.toFixed(1)}</span></button>`).join('');
+function pickRow(i){
+  document.querySelectorAll('.pal-row').forEach((el, j) => el.setAttribute('aria-pressed', i === j));
+  const it = palItems[i];
+  $('palInfo').textContent = `${it.out.studyBlock.crisp.toFixed(1)} h today · ${palTerm(it, 'strategyMode').label} · ${palTerm(it, 'lateRisk').label}`;
+}
+$('palRows').addEventListener('click', e => { const b = e.target.closest('.pal-row'); if (b) pickRow(+b.dataset.i); });
+pickRow(0);
+
 /* ---------------- Scroll reveal ---------------- */
 if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){
   const io = new IntersectionObserver(entries => {
@@ -204,6 +224,6 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
       setTimeout(() => { el.classList.remove('reveal', 'in'); el.style.transitionDelay = ''; }, 1200); // hand hover effects back
     }
   }, { threshold: 0.12 });
-  document.querySelectorAll('.sec-head, .feature, .pipeline li, .spec, .var-card, .group-card, .formula, .worked, .cta-in')
+  document.querySelectorAll('.sec-head, .feature, .pipeline li, .spec, .var-card, .group-card, .formula, .worked, .cta-in, .keys > div')
     .forEach((el, i) => { el.classList.add('reveal'); el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
 }
