@@ -34,7 +34,8 @@ h1,h2,h3,h4{letter-spacing:-.015em;line-height:1.25}
 .nav-links{display:flex;align-items:center;gap:22px}
 .nav-links a:not(.btn){color:var(--muted);font-size:14px}
 .nav-links a:not(.btn):hover{color:var(--text)}
-@media (max-width:860px){.nav-links a:not(.btn){display:none}}
+.nav-links a{white-space:nowrap}
+@media (max-width:1040px){.nav-links a:not(.btn){display:none}}
 
 /* ---------- Hero ---------- */
 .hero{padding:88px 0 64px;border-bottom:1px solid var(--line);
@@ -120,9 +121,9 @@ table.data td.why{white-space:normal;color:var(--muted);min-width:240px}
 /* ---------- Inference ---------- */
 .formulas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:40px}
 @media (max-width:800px){.formulas{grid-template-columns:1fr}}
-.formula{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.formula{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
 .formula h4{margin:0 0 12px;font-size:15px}
-.eq{margin:0 0 8px;padding:10px 14px;background:var(--plot);border:1px solid var(--line);border-radius:8px;font-family:var(--mono);font-size:13.5px;overflow-x:auto;white-space:nowrap}
+.eq{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;margin:0 0 8px;padding:10px 14px;background:var(--plot);border:1px solid var(--line);border-radius:8px;font-family:var(--mono);font-size:13.5px;overflow-x:auto;white-space:nowrap}
 .note{margin:6px 0 0;color:var(--muted);font-size:13px}
 
 .worked{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
