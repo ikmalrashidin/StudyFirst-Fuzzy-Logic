@@ -252,3 +252,8 @@ canvas.mfc,canvas.oc,canvas.surf{border-radius:8px}
 .desk-pad button:active{background:#2a2c35}
 .desk-pad [data-pad=f]{grid-area:f}.desk-pad [data-pad=l]{grid-area:l}.desk-pad [data-pad=b]{grid-area:b}.desk-pad [data-pad=r]{grid-area:r}
 .desk-stage.walking [data-view=in],.desk-stage.walking [data-view=out]{display:none}
+@media (max-width:620px){
+  .desk-labels.crowded .dlabel{width:66px}
+  .desk-labels.crowded .dl-name{display:none}
+  .desk-labels.crowded .dl-top{justify-content:space-between}
+}
